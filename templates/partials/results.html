@@ -1,0 +1,81 @@
+{% if error %}
+<!-- Error state -->
+<div class="alert alert-danger">
+  <strong>&#10060; 查詢錯誤：</strong><br>
+  <code>{{ error }}</code>
+</div>
+{% if sql %}
+<div class="card section-card border-danger">
+  <div class="card-header bg-danger text-white fw-semibold">產生的 SQL 語句（供除錯）</div>
+  <div class="card-body"><div class="sql-box">{{ sql }}</div></div>
+</div>
+{% endif %}
+
+{% else %}
+
+<!-- ③ Query results grid ──────────────────────────────────────────────── -->
+<div class="card section-card">
+  <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+    <span>&#9989; 查詢結果 &nbsp;<span class="badge bg-light text-success">共 {{ row_count }} 筆</span></span>
+    {% if sql %}
+    <button
+      class="btn btn-sm btn-light"
+      onclick="exportExcel('{{ sql | urlencode }}')"
+      title="匯出為 Excel 檔案"
+    >
+      &#128229; 匯出 Excel
+    </button>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered table-hover table-sm mb-0 align-middle">
+        <thead class="table-dark sticky-top">
+          <tr>
+            {% for col in columns %}
+            <th class="text-nowrap">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            {% for cell in row %}
+            <td>{{ cell if cell is not none else '' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+        {% if totals %}
+        <tfoot class="table-warning fw-bold">
+          <tr>
+            {% for col in columns %}
+            <td class="text-nowrap">
+              {%- if col in totals -%}
+                &#931; {{ totals[col] | round(2) }}
+              {%- else -%}
+                &nbsp;
+              {%- endif -%}
+            </td>
+            {% endfor %}
+          </tr>
+        </tfoot>
+        {% endif %}
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">查無符合條件的資料</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ④ SQL statement ───────────────────────────────────────────────────── -->
+<div class="card section-card">
+  <div class="card-header bg-info text-white fw-semibold">&#128196; 產生的 SQL 語句</div>
+  <div class="card-body">
+    <div class="sql-box">{{ sql }}</div>
+  </div>
+</div>
+
+{% endif %}

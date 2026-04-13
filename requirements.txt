@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+anthropic
+pymssql
+pandas
+openpyxl
+python-dotenv
+jinja2
+python-multipart
